@@ -2,35 +2,46 @@
 
 ## Cursor Cloud specific instructions
 
-### Current state
+### What's here
 
-This repository is currently a placeholder: the only tracked file is `README.md`
-(title `# pythonmcp`). There is **no application code, no dependency manifest
-(`requirements.txt` / `pyproject.toml`), no tests, and no build scripts yet**. As
-a result there is nothing to lint, test, build, or run until source code is added.
+Python project set up for browser automation with **Playwright** (`playwright==1.61.0`,
+Python sync/async API). There is no MCP server implementation yet; the runnable
+proof-of-life is `examples/hello_playwright.py`, which launches headless Chromium,
+navigates to a page, and saves a screenshot.
 
-### Toolchain available in the VM
+### Toolchain
 
 - Python `3.12` (`python3`), `pip` `24`
 - Node `22`
 
-### Dependency install (update script)
+### Install / run
 
-The startup update script installs Python dependencies only when a manifest is
-present, and is a safe no-op while the repo is empty:
+- Python deps: installed on startup from `requirements.txt` (see update script below).
+- Playwright browser binary: `python3 -m playwright install chromium` (downloads to
+  `~/.cache/ms-playwright`).
+- Run the demo: `python3 examples/hello_playwright.py`
+
+### Non-obvious gotchas
+
+- System Python is externally managed (PEP 668). Install with
+  `python3 -m pip install --user ...` (or a virtualenv), not a bare `pip install`.
+  User installs land in `~/.local`; `~/.local/bin` is not on `PATH`, so invoke the
+  CLI as `python3 -m playwright ...`.
+- Chromium needs OS libraries (libnss3, libgbm1, fonts, etc.). These are provided by
+  `playwright install-deps chromium`, which requires root. Because the package lives
+  in the user site, run it as:
+  `sudo PYTHONPATH=/home/ubuntu/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`.
+  This is a one-off system-dependency step (baked into the VM image), NOT part of the
+  startup update script. If Chromium fails to launch on a fresh VM with a missing-
+  library error, re-run that command.
+- Always launch with `headless=True` — there is no display server for headed mode by
+  default (an `xvfb` wrapper is installed if needed).
+
+### Update script (startup)
 
 ```
 if [ -f requirements.txt ]; then python3 -m pip install --user -r requirements.txt; fi
 if [ -f requirements-dev.txt ]; then python3 -m pip install --user -r requirements-dev.txt; fi
 if [ -f pyproject.toml ]; then python3 -m pip install --user -e .; fi
+if python3 -c "import playwright" 2>/dev/null; then python3 -m playwright install chromium; fi
 ```
-
-Note: system Python is externally managed (PEP 668), so install with
-`python3 -m pip install --user ...` (or a virtualenv) rather than a bare
-`pip install`.
-
-### When code is added
-
-Once an MCP server implementation lands, update this section with the actual
-run/test/lint commands (e.g. how to start the MCP server and how to run the test
-suite).
