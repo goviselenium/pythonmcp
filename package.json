@@ -1,0 +1,14 @@
+{
+  "name": "pythonmcp",
+  "version": "1.0.0",
+  "description": "Playwright test project with agent loop (init-agents)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.61.1"
+  }
+}

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Playwright demo output
+playwright_hello.png
+
+# Node / Playwright Test
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
